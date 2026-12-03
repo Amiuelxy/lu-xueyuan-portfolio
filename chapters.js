@@ -6,7 +6,8 @@
  const cleanFocus=()=>{const active=document.activeElement;if(active&&panels.some((p,i)=>i!==current&&p.contains(active)))document.getElementById('chapter-current-name').focus({preventScroll:true});};
  function show(index,{push=false}={}){if(index<0||index>=panels.length)return;const previousIndex=current;current=index;
   panels.forEach((p,i)=>{const active=i===current;p.classList.toggle('active',active);p.setAttribute('aria-hidden',String(!active));p.inert=!active;});
-  track.style.transform='translate3d('+(-current*100)+'%,0,0)';viewport.scrollLeft=0;
+  const animated=previousIndex!==current&&window.portfolioMotion?.turnChapter(current);
+  if(!animated&&(previousIndex!==current||!window.portfolioMotion))track.style.transform='translate3d('+(-current*100)+'%,0,0)';viewport.scrollLeft=0;
   nav.querySelectorAll('a').forEach(a=>{const active=a.hash==='#'+panels[current].id;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   const previous=panels[current-1],next=panels[current+1];document.getElementById('chapter-prev').disabled=!previous;document.getElementById('chapter-next').disabled=!next;
   document.getElementById('chapter-prev-name').textContent=previous?.dataset.chapter||'';document.getElementById('chapter-next-name').textContent=next?.dataset.chapter||'';
