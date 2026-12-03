@@ -4,7 +4,7 @@
  const nav=document.getElementById('main-nav'),menu=document.querySelector('.menu-toggle');let current=0;
  const resolve=hash=>{const key=hash.replace(/^#/,'');if(key==='interests')return panels.findIndex(p=>p.id==='skills');if(key==='main')return current;return Math.max(0,panels.findIndex(p=>p.id===key));};
  const cleanFocus=()=>{const active=document.activeElement;if(active&&panels.some((p,i)=>i!==current&&p.contains(active)))document.getElementById('chapter-current-name').focus({preventScroll:true});};
- function show(index,{push=false}={}){if(index<0||index>=panels.length)return;current=index;
+ function show(index,{push=false}={}){if(index<0||index>=panels.length)return;const previousIndex=current;current=index;
   panels.forEach((p,i)=>{const active=i===current;p.classList.toggle('active',active);p.setAttribute('aria-hidden',String(!active));p.inert=!active;});
   track.style.transform='translate3d('+(-current*100)+'%,0,0)';viewport.scrollLeft=0;
   nav.querySelectorAll('a').forEach(a=>{const active=a.hash==='#'+panels[current].id;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
@@ -16,6 +16,7 @@
   document.getElementById('chapter-status').textContent='当前页面：'+panels[current].dataset.chapter+'，第'+(current+1)+'页，共'+panels.length+'页';
   if(push)history.pushState({chapter:current},'', '#'+panels[current].id);
   nav.classList.remove('open');menu.setAttribute('aria-expanded','false');cleanFocus();
+  if(previousIndex!==current)document.dispatchEvent(new CustomEvent('portfolio:chapterchange',{detail:{panel:panels[current],index:current,previousIndex}}));
   requestAnimationFrame(()=>{viewport.scrollLeft=0;});
  }
  document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(!link)return;const target=link.getAttribute('href');if(!['#main','#interests',...panels.map(p=>'#'+p.id)].includes(target))return;e.preventDefault();show(resolve(target),{push:true});if(target==='#interests')document.getElementById('interests')?.scrollIntoView({block:'start'});});

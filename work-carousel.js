@@ -15,6 +15,7 @@
   document.getElementById('work-dots').innerHTML=list.map((p,i)=>`<button class="work-dot ${i===index?'active':''}" data-work-page="${i}" aria-label="查看第${i+1}项：${esc(p.title)}" ${i===index?'aria-current="true"':''}><span></span></button>`).join('');
   document.getElementById('work-live-status').textContent=g.label+'，第'+(index+1)+'项，共'+list.length+'项：'+p.title;
   try{sessionStorage.setItem('portfolio-work-position',JSON.stringify({group,index}));}catch{}
+  document.dispatchEvent(new CustomEvent('portfolio:workchange',{detail:{group,index}}));
  }
  const move=n=>{const next=index+n;if(next>=0&&next<items().length){index=next;render();}};
  const select=id=>{group=id;index=0;render();};
